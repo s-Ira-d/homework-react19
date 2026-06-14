@@ -1,17 +1,24 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 
 import { Header, Form, Input, SearchButton } from "./Searchbar.styled";
 
 export default function Searchbar({ onSubmit }) {
   const [query, setQuery] = useState("");
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = useCallback(
+    (e) => {
+      e.preventDefault();
 
-    if (!query.trim()) return;
+      if (!query.trim()) return;
 
-    onSubmit(query);
-  };
+      onSubmit(query);
+    },
+    [query, onSubmit]
+  );
+
+  const handleChange = useCallback((e) => {
+    setQuery(e.target.value);
+  }, []);
 
   return (
     <Header>
@@ -24,7 +31,7 @@ export default function Searchbar({ onSubmit }) {
           autoFocus
           placeholder="Search images and photos"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={handleChange}
         />
       </Form>
     </Header>

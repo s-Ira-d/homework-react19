@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 
 import Searchbar from "./components/Searchbar/Searchbar.jsx";
 import ImageGallery from "./components/ImageGallery/ImageGallery.jsx";
@@ -10,13 +10,9 @@ import { fetchImages } from "./services/pixabayApi.js";
 
 function App() {
   const [query, setQuery] = useState("");
-
   const [images, setImages] = useState([]);
-
   const [page, setPage] = useState(1);
-
   const [loading, setLoading] = useState(false);
-
   const [selectedImage, setSelectedImage] = useState(null);
 
   useEffect(() => {
@@ -39,28 +35,40 @@ function App() {
     getImages();
   }, [query, page]);
 
-  const handleSearch = (query) => {
+  const handleSearch = useCallback((query) => {
     setQuery(query);
     setImages([]);
     setPage(1);
-  };
+  }, []);
 
-  const loadMore = () => {
+  const loadMore = useCallback(() => {
     setPage((prev) => prev + 1);
-  };
-  console.log("selectedImage:", selectedImage);
+  }, []);
+
+  const handleImageClick = useCallback((imageUrl) => {
+    setSelectedImage(imageUrl);
+  }, []);
+
+  const handleCloseModal = useCallback(() => {
+    setSelectedImage(null);
+  }, []);
+
+  const showLoadMoreButton = useMemo(() => {
+    return images.length > 0 && !loading;
+  }, [images, loading]);
+
   return (
     <>
       <Searchbar onSubmit={handleSearch} />
 
-      <ImageGallery images={images} onImageClick={setSelectedImage} />
+      <ImageGallery images={images} onImageClick={handleImageClick} />
 
       {loading && <Loader />}
 
-      {images.length > 0 && !loading && <Button onClick={loadMore} />}
+      {showLoadMoreButton && <Button onClick={loadMore} />}
 
       {selectedImage && (
-        <Modal image={selectedImage} onClose={() => setSelectedImage(null)} />
+        <Modal image={selectedImage} onClose={handleCloseModal} />
       )}
     </>
   );

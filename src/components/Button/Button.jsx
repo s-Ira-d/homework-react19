@@ -1,5 +1,8 @@
+import { memo } from "react";
 import { LoadMoreButton } from "./Button.styled";
 
-export default function Button({ onClick }) {
+function Button({ onClick }) {
   return <LoadMoreButton onClick={onClick}>Load More</LoadMoreButton>;
 }
+
+export default memo(Button);

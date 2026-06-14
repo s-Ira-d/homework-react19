@@ -1,8 +1,9 @@
-import ImageGalleryItem from "../ImageGalleryItem/ImageGalleryItem";
+import { memo } from "react";
 
+import ImageGalleryItem from "../ImageGalleryItem/ImageGalleryItem";
 import { Gallery } from "./ImageGallery.styled";
 
-export default function ImageGallery({ images, onImageClick }) {
+function ImageGallery({ images, onImageClick }) {
   return (
     <Gallery>
       {images.map((image) => (
@@ -15,3 +16,5 @@ export default function ImageGallery({ images, onImageClick }) {
     </Gallery>
   );
 }
+
+export default memo(ImageGallery);
